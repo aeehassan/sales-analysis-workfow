@@ -1,6 +1,6 @@
 [
   {
-    "updatedAt": "2026-12-03T11:06:30.111Z",
+    "updatedAt": "2026-12-03T12:48:06.281Z",
     "createdAt": "2026-12-02T08:25:48.288Z",
     "id": "fc1rxngV68htUbjx",
     "name": "Sales Analysis Workflow",
@@ -129,7 +129,7 @@
       {
         "parameters": {
           "mode": "raw",
-          "jsonOutput": "={{ Object.fromEntries($json.data.map(x => [x.Date, x.sum_Revenue])) }}",
+          "jsonOutput": "={{ Object.fromEntries($json.data.map((x, i) => [i === 0 ? 'yesterday' : 'today', x.sum_Revenue])) }}",
           "options": {}
         },
         "type": "n8n-nodes-base.set",
@@ -153,8 +153,8 @@
             "conditions": [
               {
                 "id": "c512f8f7-17ae-408e-9616-924f99c832d8",
-                "leftValue": "={{ $json['2026-12-02'] }}",
-                "rightValue": "={{ $json['2026-12-01'] }}",
+                "leftValue": "={{ $json.today }}",
+                "rightValue": "={{ $json.yesterday }}",
                 "operator": {
                   "type": "number",
                   "operation": "gt"
@@ -173,7 +173,7 @@
         ],
         "id": "48c6e912-a7ad-4331-975b-65d4d6f7a993",
         "name": "Is sales today > yesterday?",
-        "alwaysOutputData": true
+        "alwaysOutputData": false
       },
       {
         "parameters": {
@@ -186,7 +186,7 @@
           "responses": {
             "values": [
               {
-                "content": "=You are a sales analyst for a small business. You should maintain a supportive tone, simple and straightforward language in your responses. My business's total revenue from yesterday, {{ $json['2026-12-01'] }}, is greater than today's{{ $json['2026-12-02'] }}. I want you to briefly explain from the sales data below why yesterday's revenue is greater than today's. Give me a comprehensive and complete feedback that is concise. Ensure you output is neatly and beautifully formatted for a Telegram message\n\nSales data from table:\n{{\n  \"Row | Date | Sold Item | Quantity | Unit Price | Revenue\\n\" +\n  \"--- | --- | --- | --- | --- | ---\\n\" +\n  $('Add revenue column').all().map(x => \n    `${x.json.row_number} | ${x.json.Date} | ${x.json['Sold Item']} | ${x.json.Quantity} | ${x.json['Unit Price']} | ${x.json.Revenue}`\n  ).join('\\n')\n}}"
+                "content": "=You are a sales analyst for a small business. You should maintain a supportive tone, simple and straightforward language in your responses. My business's total revenue from yesterday, {{ $json.yesterday }}, is greater than today's {{ $json.today }}. I want you to briefly explain from the sales data below why yesterday's revenue is greater than today's. Give me a comprehensive and complete feedback that is concise. Ensure you output is neatly and beautifully formatted for a Telegram message\n\nSales data from table:\n{{\n  \"Row | Date | Sold Item | Quantity | Unit Price | Revenue\\n\" +\n  \"--- | --- | --- | --- | --- | ---\\n\" +\n  $('Add revenue column').all().map(x => \n    `${x.json.row_number} | ${x.json.Date} | ${x.json['Sold Item']} | ${x.json.Quantity} | ${x.json['Unit Price']} | ${x.json.Revenue}`\n  ).join('\\n')\n}}"
               }
             ]
           },
@@ -211,7 +211,7 @@
       {
         "parameters": {
           "chatId": "1283012817",
-          "text": "=**🚀 Huge congrats on crushing sales today! 🎊🍾**\n\nWe hit **₦{{ Number($json['2026-12-02']).toLocaleString('en-NG') }}** 🔥 \n\nIncredible hustle—let's keep this momentum rolling! 💪⚡",
+          "text": "=**🚀 Huge congrats on crushing sales today! 🎊🍾**\n\nWe hit **₦{{ Number($json.today).toLocaleString('en-NG') }}** 🔥 \n\nIncredible hustle—let's keep this momentum rolling! 💪⚡",
           "additionalFields": {
             "parse_mode": "Markdown"
           }
@@ -385,9 +385,9 @@
       }
     ],
     "pinData": {},
-    "versionId": "d7719147-d6c6-4c4f-a310-5d901095084a",
+    "versionId": "d34a9940-21f4-49aa-94c3-1393c2cf117e",
     "activeVersionId": null,
-    "versionCounter": 299,
+    "versionCounter": 319,
     "triggerCount": 0,
     "sourceWorkflowId": null,
     "tags": [],

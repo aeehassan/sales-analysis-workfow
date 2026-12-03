@@ -1,0 +1,412 @@
+[
+  {
+    "updatedAt": "2026-12-03T09:56:21.144Z",
+    "createdAt": "2026-12-02T08:25:48.288Z",
+    "id": "fc1rxngV68htUbjx",
+    "name": "Sales Analysis Workflow",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          -16
+        ],
+        "id": "e77c7c00-e3db-4a92-92a5-e2132f46e870",
+        "name": "When clicking ‘Execute workflow’"
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "1n3G-lK0afRMnBjXVFaht25jWT8_CfbWB-matszo93Fc",
+            "mode": "list",
+            "cachedResultName": "xyz sheets",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1n3G-lK0afRMnBjXVFaht25jWT8_CfbWB-matszo93Fc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 2060260308,
+            "mode": "list",
+            "cachedResultName": "Sales",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1n3G-lK0afRMnBjXVFaht25jWT8_CfbWB-matszo93Fc/edit#gid=2060260308"
+          },
+          "filtersUI": {
+            "values": []
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          224,
+          -16
+        ],
+        "id": "088538f5-c5c9-4ac4-b37c-806d258ae5ca",
+        "name": "Get sales record",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "uUElyDSSYCZou5pW",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "mode": "raw",
+          "jsonOutput": "={\n  \"row_number\": {{ $json.row_number }},\n  \"Date\": \"{{ $json.Date }}\",\n  \"Sold Item\": \"{{ $json['Sold Item'] }}\",\n  \"Quantity\": {{ $json.Quantity }},\n  \"Unit Price\": {{ $json['Unit Price'] }},\n  \"Revenue\": {{ $json.Quantity * $json['Unit Price'] }}\n}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          448,
+          -16
+        ],
+        "id": "2c750da2-3d04-4190-b340-7d27e7a76250",
+        "name": "Add revenue column"
+      },
+      {
+        "parameters": {
+          "fieldsToSummarize": {
+            "values": [
+              {
+                "aggregation": "sum",
+                "field": "=Revenue"
+              }
+            ]
+          },
+          "fieldsToSplitBy": "Date",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.summarize",
+        "typeVersion": 1.1,
+        "position": [
+          672,
+          -16
+        ],
+        "id": "09864549-d918-4b01-95d6-aff1f8febb67",
+        "name": "Extract daily revenue"
+      },
+      {
+        "parameters": {
+          "maxItems": 2,
+          "keep": "lastItems"
+        },
+        "type": "n8n-nodes-base.limit",
+        "typeVersion": 1,
+        "position": [
+          896,
+          -16
+        ],
+        "id": "0b0199bb-1e6b-4693-895b-2811002291f8",
+        "name": "Extract last two dates"
+      },
+      {
+        "parameters": {
+          "aggregate": "aggregateAllItemData",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.aggregate",
+        "typeVersion": 1,
+        "position": [
+          1184,
+          112
+        ],
+        "id": "82db06ec-85cc-43f3-b14d-859f79fd5186",
+        "name": "Aggregate"
+      },
+      {
+        "parameters": {
+          "mode": "raw",
+          "jsonOutput": "={{ Object.fromEntries($json.data.map(x => [x.Date, x.sum_Revenue])) }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          1408,
+          112
+        ],
+        "id": "92199d00-5d06-4be3-953c-ef74a9b890a6",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "c512f8f7-17ae-408e-9616-924f99c832d8",
+                "leftValue": "={{ $json['2026-12-02'] }}",
+                "rightValue": "={{ $json['2026-12-01'] }}",
+                "operator": {
+                  "type": "number",
+                  "operation": "gt"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          1648,
+          -16
+        ],
+        "id": "48c6e912-a7ad-4331-975b-65d4d6f7a993",
+        "name": "Is sales today > yesterday?",
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "modelId": {
+            "__rl": true,
+            "value": "gpt-5.6-luna",
+            "mode": "list",
+            "cachedResultName": "GPT-5.6-LUNA"
+          },
+          "responses": {
+            "values": [
+              {
+                "content": "=You are a sales analyst for a small business. You should maintain a supportive tone, simple and straightforward language in your responses. My business's total revenue from yesterday, {{ $json['2026-12-01'] }}, is greater than today's{{ $json['2026-12-02'] }}. I want you to briefly explain from the sales data below why yesterday's revenue is greater than today's. Give me a comprehensive and complete feedback that is concise. Ensure you output is neatly and beautifully formatted for a Telegram message\n\nSales data from table:\n{{\n  \"Row | Date | Sold Item | Quantity | Unit Price | Revenue\\n\" +\n  \"--- | --- | --- | --- | --- | ---\\n\" +\n  $('Add revenue column').all().map(x => \n    `${x.json.row_number} | ${x.json.Date} | ${x.json['Sold Item']} | ${x.json.Quantity} | ${x.json['Unit Price']} | ${x.json.Revenue}`\n  ).join('\\n')\n}}"
+              }
+            ]
+          },
+          "builtInTools": {},
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.openAi",
+        "typeVersion": 2.3,
+        "position": [
+          1872,
+          80
+        ],
+        "id": "9a477f17-6444-451a-8814-83536f2e0304",
+        "name": "Analyze why sales is bad",
+        "credentials": {
+          "openAiApi": {
+            "id": "e7EYYCuPilBNdrWI",
+            "name": "OpenAI account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "1283012817",
+          "text": "=**🚀 Huge congrats on crushing sales today! 🎊🍾**\n\nWe hit **₦{{ Number($json['2026-12-02']).toLocaleString('en-NG') }}** 🔥 \n\nIncredible hustle—let's keep this momentum rolling! 💪⚡",
+          "additionalFields": {
+            "parse_mode": "Markdown"
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1936,
+          -112
+        ],
+        "id": "4fb96b93-84d2-4693-a0f7-6f072db99db3",
+        "name": "Send a congrats message",
+        "webhookId": "4efb4d23-fda8-436f-bb95-27dd3e4697bf",
+        "credentials": {
+          "telegramApi": {
+            "id": "ohvbVtBRSbvZDd52",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "1283012817",
+          "text": "=**Today's Sales Report**\n\n{{ $json.output[0].content[0].text }}",
+          "additionalFields": {
+            "parse_mode": "Markdown"
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          2224,
+          80
+        ],
+        "id": "73ac685d-4e24-401f-b40c-11e0f242e99b",
+        "name": "Send sales analysis",
+        "webhookId": "fc6a7c64-6ad3-4691-a78d-0b6e38934e54",
+        "credentials": {
+          "telegramApi": {
+            "id": "ohvbVtBRSbvZDd52",
+            "name": "Telegram account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "Get sales record",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get sales record": {
+        "main": [
+          [
+            {
+              "node": "Add revenue column",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Add revenue column": {
+        "main": [
+          [
+            {
+              "node": "Extract daily revenue",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract daily revenue": {
+        "main": [
+          [
+            {
+              "node": "Extract last two dates",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract last two dates": {
+        "main": [
+          [
+            {
+              "node": "Aggregate",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Aggregate": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Is sales today > yesterday?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is sales today > yesterday?": {
+        "main": [
+          [
+            {
+              "node": "Send a congrats message",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Analyze why sales is bad",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Analyze why sales is bad": {
+        "main": [
+          [
+            {
+              "node": "Send sales analysis",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [
+      {
+        "id": "60fdc1b5-ec97-4324-80bd-6c19072e0796",
+        "name": "Extract revenue for each date",
+        "nodeIds": [
+          "82db06ec-85cc-43f3-b14d-859f79fd5186",
+          "92199d00-5d06-4be3-953c-ef74a9b890a6"
+        ]
+      }
+    ],
+    "pinData": {},
+    "versionId": "8d83aa6a-cc76-44de-bd73-b842be447947",
+    "activeVersionId": null,
+    "versionCounter": 277,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-12-02T08:25:48.295Z",
+        "createdAt": "2026-12-02T08:25:48.295Z",
+        "role": "workflow:owner",
+        "workflowId": "fc1rxngV68htUbjx",
+        "projectId": "od2aMk8b7tbYi7j3",
+        "project": {
+          "updatedAt": "2026-11-27T11:41:20.006Z",
+          "createdAt": "2026-11-27T11:38:53.090Z",
+          "id": "od2aMk8b7tbYi7j3",
+          "name": "Abubakar Abdulkadir <aeexxhassan@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "3cf83fb1-a932-4b4f-8ef0-25770855c284"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]

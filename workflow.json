@@ -1,6 +1,6 @@
 [
   {
-    "updatedAt": "2026-12-03T09:56:21.144Z",
+    "updatedAt": "2026-12-03T11:06:30.111Z",
     "createdAt": "2026-12-02T08:25:48.288Z",
     "id": "fc1rxngV68htUbjx",
     "name": "Sales Analysis Workflow",
@@ -48,12 +48,14 @@
         ],
         "id": "088538f5-c5c9-4ac4-b37c-806d258ae5ca",
         "name": "Get sales record",
+        "notesInFlow": true,
         "credentials": {
           "googleSheetsOAuth2Api": {
             "id": "uUElyDSSYCZou5pW",
             "name": "Google Sheets account"
           }
-        }
+        },
+        "notes": "The sales record data has the following fields: Date, Sold Item, Quantity and Unit Price"
       },
       {
         "parameters": {
@@ -68,7 +70,9 @@
           -16
         ],
         "id": "2c750da2-3d04-4190-b340-7d27e7a76250",
-        "name": "Add revenue column"
+        "name": "Add revenue column",
+        "notesInFlow": true,
+        "notes": "Revenue = Qty * Unit Price"
       },
       {
         "parameters": {
@@ -104,7 +108,9 @@
           -16
         ],
         "id": "0b0199bb-1e6b-4693-895b-2811002291f8",
-        "name": "Extract last two dates"
+        "name": "Extract last two dates",
+        "notesInFlow": true,
+        "notes": "Extract only yesterday and today's sales"
       },
       {
         "parameters": {
@@ -374,13 +380,14 @@
         "nodeIds": [
           "82db06ec-85cc-43f3-b14d-859f79fd5186",
           "92199d00-5d06-4be3-953c-ef74a9b890a6"
-        ]
+        ],
+        "description": "Turn the daily revenues into a format that can be processed by conditional logic"
       }
     ],
     "pinData": {},
-    "versionId": "8d83aa6a-cc76-44de-bd73-b842be447947",
+    "versionId": "d7719147-d6c6-4c4f-a310-5d901095084a",
     "activeVersionId": null,
-    "versionCounter": 277,
+    "versionCounter": 299,
     "triggerCount": 0,
     "sourceWorkflowId": null,
     "tags": [],
